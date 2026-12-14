@@ -1,0 +1,9 @@
+﻿2026-12-12T15:44:30+01:00 OK tmux=up bank=up caddy=up /=OK
+2026-12-12T15:45:01+01:00 OK tmux=up bank=up caddy=up /health=OK
+2026-12-12T15:45:31+01:00 OK tmux=up bank=up caddy=up /=OK
+2026-12-12T15:46:01+01:00 OK tmux=up bank=up caddy=up /health=OK
+2026-12-12T15:46:31+01:00 OK tmux=up bank=up caddy=up /=OK
+[... truncated: full log kept locally, gitignored — this sample documents the output format ...]
+2026-12-12T15:51:33+01:00 OK tmux=up bank=up caddy=up /=OK
+2026-12-12T15:52:03+01:00 OK tmux=up bank=up caddy=up /health=OK
+2026-12-12T15:52:33+01:00 OK tmux=up bank=up caddy=up /=OK

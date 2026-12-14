@@ -1,0 +1,37 @@
+# --- Secrets and local configuration (NEVER commit) ---
+.env
+env
+config/env.local
+config/.env.local
+*.local
+logs/
+logs/**
+prompts/
+
+# --- Python artifacts ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Strix scan artifacts ---
+strix_runs/
+*.sarif
+
+# --- Runtime logs and outputs ---
+*.log
+kali-uptime.log
+monitoring/uptime/kali-uptime.log
+
+# --- Editors, OS, agent harnesses ---
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
