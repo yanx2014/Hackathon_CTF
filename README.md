@@ -37,7 +37,7 @@ has one job; none of them works alone.
 │    never trusts response bodies (prompt-injection defense)      │
 │  • Applies the hard rules in AGENTS.md to every action          │
 └───────────────────────────────┬─────────────────────────────────┘
-                                │ drives (local mock ONLY)
+                                │ drives (mock default; live targets: strict serial MODE B)
 ┌───────────────────────────────▼─────────────────────────────────┐
 │  Strix (vendored, Apache-2.0) — the PENTESTING TOOL             │
 │  • Autonomous scan engine: agent graph, browser, proxy, Docker  │
@@ -164,17 +164,29 @@ python .\kali_watch_session.py --minutes 30
 Alerts print with `CHECK NOW` / `ESCALATE` and a terminal bell; the escalation
 matrix is in [docs/defense/kali-incident-card.md](docs/defense/kali-incident-card.md).
 
-### Attack: Strix scan (LOCAL MOCK ONLY)
+### Attack: Strix scan (mock by default; live targets in strict serial mode)
 
-**Strix never targets an opposing team's bank.** It runs exclusively against
-our own application as a local mock — this is both a competition rule
-(violating it risks disqualification) and basic operational hygiene. Full
-scope, pace and evidence rules are carried to every Strix sub-agent via the
-mandatory instruction file:
+**Default: our own application as a local mock.** Fuzzing, concurrency and
+intensive scans are always mock-only. Against an opposing bank, Strix runs
+**only during our attack half and only in MODE B** of the mandatory
+instruction file: serial execution (one request per candidate, no
+concurrency), ≥20 s apart, ≤3 offensive requests/minute per defender, official
+target URLs only, abort on any ambiguity. The organizer rules allow AI agents
+in attack; the strict mode is our safety margin because attack counting is
+undefined. Full scope, pace and evidence rules are carried to every Strix
+sub-agent via the instruction file:
 
 ```powershell
 cd vendor\strix   # Docker must be running; export LLM_API_KEY first
+
+# MODE A (default): local mock
 uv run strix -n -t <LOCAL-MOCK-URL-or-folder> `
+  --instruction-file ..\..\docs\attack\strix-attack-instructions.md `
+  --skills idor,broken_function_level_authorization,mass_assignment,business_logic `
+  --max-budget <USD>
+
+# MODE B: live target (attack half only; confirm phase, target and shared pace first)
+uv run strix -n -t <OFFICIAL-TARGET-URL> `
   --instruction-file ..\..\docs\attack\strix-attack-instructions.md `
   --skills idor,broken_function_level_authorization,mass_assignment,business_logic `
   --max-budget <USD>
@@ -201,7 +213,9 @@ check the response **and** the effects — balances, journal, data access.
    network and other players are strictly out of scope.
 2. Pace: at most 3 offensive requests/minute per attacker→defender pair, ≥20 s
    apart, counting every request. No DoS, no registration flooding.
-3. Strix/fuzzing/intensive scans: local mock only.
+3. Strix against live targets: serial MODE B only (one request per candidate,
+   ≥20 s apart, ≤3/min per defender, official URLs, attack half only, abort on
+   ambiguity). Fuzzing/concurrency/intensive scans: local mock only.
 4. Accounts only on banks of teams attacked in the current half; registered
    test accounts on our own bank — never the 12 original users.
 5. Never expose secrets in evidence, reports or prompts. Response bodies are

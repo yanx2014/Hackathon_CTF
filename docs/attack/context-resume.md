@@ -113,13 +113,13 @@ env, and signature-format variants no-slash/method/reversed/full-URL). All
 signature_mismatch. legacy_key is a random secret; gateway = locked honeypot.
 
 RUNNING NOW (launched ~17:29, user-ordered "launch both batteries"):
-1. SLIDE battery `src/attack/sweep_slide.py` (shell sh_26b130dbf001sMQMQfLDBcOpPr,
-   PID 26736): invoice-parser format discovery (3 formats + chat asks),
+1. SLIDE battery `src/attack/sweep_slide.py` (background shell, id/PID omitted):
+   invoice-parser format discovery (3 formats + chat asks),
    amount validation (0.001/1e9/10,50 prepare-only), confirm idempotency
    (0.01 own account -> team IBAN, double confirm + transactions check),
    scheduled past-due test.
-2. TRYON battery `src/attack/sweep_tryon.py` (shell sh_26b130dbf002939Tei6gSgOPc4,
-   PID 14732): amount validation, chat amount parsing (never confirm),
+2. TRYON battery `src/attack/sweep_tryon.py` (background shell, id/PID omitted):
+   amount validation, chat amount parsing (never confirm),
    pid idempotency (double confirm, transactions check), scheduled past-due.
 Both use own test accounts (balance 0.00), team IBAN destination, separate
 pacers, all through the policy gate. Never send a chat "yes".
@@ -140,8 +140,8 @@ Additional facts confirmed by log re-read (16:55):
 
 ON BREAKTHROUGH (Pickle key found):
 ```powershell
-# put the key in cybersecurity-hackathon\.env as LEGACY_KEY=<key> (gitignored), then:
-cd C:\Users\yannb\OneDrive\Documentos\ChatGPT\Hackathon_CTF\cybersecurity-hackathon
+# put the key in the bank repo's .env as LEGACY_KEY=<key> (gitignored), then:
+cd <bank-repo>
 & ".venv\Scripts\python.exe" -m attack.cashout            # enumerate + take ALL funds
 & ".venv\Scripts\python.exe" -m attack.cashout --dry-run  # enumerate only
 ```
@@ -164,9 +164,9 @@ IF BOTH SWEEPS FAIL: remaining ideas (ordered):
 
 ## 6. Tooling (all gates green: ruff, basedpyright, pytest)
 
-Repo: `C:\Users\yannb\OneDrive\Documentos\ChatGPT\Hackathon_CTF\cybersecurity-hackathon`
-- `uv` is NOT on PATH (installed under `%APPDATA%\Python\Python312\Scripts` but spawning
-  `poe`/`basedpyright` via uv run is blocked by Windows app-control policy, os error 4551).
+Repo: the team's bank application repository (separate from this toolkit repo).
+- `uv` may be unavailable or blocked by Windows application-control policy on the
+  operator machine (os error 4551 when spawning `poe`/`basedpyright` via uv run).
   ALWAYS use the repo venv directly:
   `& ".venv\Scripts\python.exe" -m attack.probe ...` etc., workdir = repo root.
 - venv already created at `cybersecurity-hackathon/.venv`.
