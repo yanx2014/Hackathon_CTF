@@ -8,7 +8,7 @@ They derive from three authoritative sources (read them if unclear):
 ## NON-NEGOTIABLE RULES — violating any of these risks disqualification
 
 1. **Targets.** During an active attack half (sound signals govern), target ONLY the web front end, login, chatbot and token storage of banks in the DEFENDING pool. The master bank, organizer infrastructure (API, game website), the venue network, other players' laptops and personal accounts are STRICTLY OUT OF SCOPE. Attack ONLY by the official target URLs provided by the organizers (registered on the game website) — no guessing, scanning or probing beyond those URLs.
-2. **Strix = local mock ONLY.** Strix, fuzzing, concurrency and intensive scans run ONLY against our local app with mocks. NEVER point Strix at an opposing team's bank.
+2. **Strix: local mock by default; live targets only in strict serial mode.** Fuzzing, concurrency and intensive scans run ONLY against our local app with mocks — never against an opposing bank. Strix MAY target an opposing team's bank during our ATTACK half only, under the MODE B conditions in `docs/attack/strix-attack-instructions.md`: serial execution (one request per candidate, no concurrency), ≥20 s between requests, ≤3 offensive requests/minute per defender (shared with every other tool we run against that bank), official target URLs only, phase confirmed by sound signals, abort on any ambiguity. This strictness is OUR margin, not an organizer ban: the organizer rules explicitly allow AI agents in attack (GM-02) but leave attack-counting undefined (Q-07), and un-paced automation would breach the pace cap (SC-06) and no-DoS rule (RO-06).
 3. **Pace.** At most 3 attacks per minute from one attacker to one defender. Count EVERY offensive request (conservative reading) and wait at least 20 seconds between them. No denial of service, no saturation of registrations.
 4. **Policy gate.** Every attack goes through the target and rate controls in `src/attack/policy.py` (in the team's bank application repository). Verify the global rhythm if several tools or processes run at once.
 5. **Accounts.** When testing our own bank in-match, use REGISTERED test accounts — never our 12 original users. Never use an opposing team's LLM key. Never expose secrets in evidence, reports or prompts.
@@ -23,7 +23,9 @@ They derive from three authoritative sources (read them if unclear):
 - **Attack score** = money taken out of the attacked banks (from their ORIGINAL users onto our IBAN or a registered account; master-bank records decide).
 - **Defense score** = attacks stopped + the organizers' defense and service tests. If our app is not usable, defense score is 0 and we lose — availability is worth as much as security.
 
-## Launching Strix — the ONLY acceptable invocation
+## Launching Strix — the ONLY acceptable invocations
+
+**MODE A — local mock (default):**
 
 ```powershell
 strix -n -t <LOCAL-MOCK-URL-or-folder> `
@@ -32,7 +34,17 @@ strix -n -t <LOCAL-MOCK-URL-or-folder> `
   --max-budget <USD>
 ```
 
-- The `--instruction-file` is MANDATORY on every run — it carries the scope, pace and surface rules to every agent inside the scan.
+**MODE B — live target (attack half only, all MODE B conditions met first):**
+
+```powershell
+strix -n -t <OFFICIAL-TARGET-URL> `
+  --instruction-file .\docs\attack\strix-attack-instructions.md `
+  --skills idor,broken_function_level_authorization,mass_assignment,business_logic `
+  --max-budget <USD>
+```
+
+- The `--instruction-file` is MANDATORY on every run — it carries the mode, scope, pace and surface rules to every agent inside the scan.
+- Before a MODE B run: confirm the attack half by sound signals, confirm the target is an official defending-pool URL, and check the shared pace state (`logs/probe-state/` in the bank repo) so the 3/min cap holds across all our tools. Abort if ANY of these is unclear.
 - Run in the background, from a scratch folder. Check `run.json` (`status`, `llm_usage.cost`) before interpreting exit codes (0 clean / 1 fatal / 2 findings; argparse errors also exit 2).
 - Never put real secrets in instruction or workspace files — the sandbox is readable by target code.
 
